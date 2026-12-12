@@ -1,15 +1,379 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Color Sort Rush</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Sort Rush – Relaxing Color Sorting Puzzle</title>
+<meta name="description" content="Color Sort Rush is a relaxing color sorting puzzle for Android. Pour colorful liquids between bottles across 7 story chapters with Bloop.">
+<meta property="og:title" content="Color Sort Rush">
+<meta property="og:description" content="A relaxing color sorting puzzle for Android. Help Bloop bring color back to the world.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alisher-devops.github.io/">
+<meta name="theme-color" content="#16837F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6C32 6 12 30 12 42a20 20 0 0 0 40 0C52 30 32 6 32 6z' fill='%2322C6C0'/%3E%3Ccircle cx='25' cy='40' r='3.5' fill='%23263238'/%3E%3Ccircle cx='39' cy='40' r='3.5' fill='%23263238'/%3E%3Cpath d='M26 48q6 5 12 0' stroke='%23263238' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #22C6C0; --teal-deep: #16837F; --teal-edge: #0B5C59;
+    --coral: #FF7A2C; --coral-deep: #CD4C00;
+    --gold: #FFC83A; --gold-edge: #B8800F;
+    --cream: #FFF5E2; --cream-light: #FFFDF6; --cream-trim: #E8B23A;
+    --ink: #4A2A12; --ink-soft: #834F14;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Nunito', system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--cream-light);
+    line-height: 1.6;
+  }
+  h1, h2, h3, .brand { font-family: 'Baloo 2', 'Nunito', sans-serif; line-height: 1.1; }
+  a { color: inherit; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  /* Top bar */
+  header.top {
+    position: absolute; inset: 0 0 auto 0; z-index: 5;
+  }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 24px; font-weight: 800; text-decoration: none; }
+  .brand svg { width: 34px; height: 34px; }
+  nav a { color: #fff; text-decoration: none; font-weight: 800; margin-left: 22px; opacity: .92; }
+  nav a:hover { opacity: 1; text-decoration: underline; }
+
+  /* Hero */
+  .hero {
+    position: relative; overflow: hidden; color: #fff;
+    background: linear-gradient(180deg, #3CC8D4 0%, #1898A8 55%, #0C6F82 100%);
+    padding: 120px 0 90px;
+  }
+  .hero::after { /* soft wave into the page */
+    content: ""; position: absolute; left: -5%; right: -5%; bottom: -60px; height: 120px;
+    background: var(--cream-light); border-radius: 50% 50% 0 0;
+  }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; position: relative; z-index: 1; }
+  .hero h1 {
+    font-size: clamp(44px, 7vw, 76px); font-weight: 800;
+    text-shadow: 0 4px 0 var(--teal-edge);
+  }
+  .hero h1 span { color: var(--gold); text-shadow: 0 4px 0 var(--gold-edge); }
+  .hero p.lead { font-size: 20px; font-weight: 700; margin: 18px 0 30px; max-width: 520px; opacity: .96; }
+  .bubble { position: absolute; border-radius: 50%; background: rgba(255,255,255,.14); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 14px 26px; border-radius: 18px; text-decoration: none;
+    font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 22px;
+    transition: transform .09s ease, box-shadow .09s ease;
+  }
+  .btn-play { background: #1B1B1F; color: #fff; box-shadow: 0 5px 0 #000; }
+  .btn-play small { display: block; font-family: 'Nunito'; font-size: 12px; font-weight: 700; opacity: .8; line-height: 1; }
+  .btn-play b { display: block; line-height: 1.1; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #000; }
+  .btn svg { width: 30px; height: 30px; flex: none; }
+  .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .tag { background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.35); padding: 4px 14px; border-radius: 999px; font-weight: 800; font-size: 14px; }
+
+  .hero-art { position: relative; display: flex; justify-content: center; }
+  .hero-art svg { width: 100%; max-width: 460px; height: auto; filter: drop-shadow(0 18px 24px rgba(0,0,0,.18)); }
+  .float { animation: float 4s ease-in-out infinite; transform-origin: center; }
+  .float.d2 { animation-delay: -1.3s; } .float.d3 { animation-delay: -2.6s; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+  /* Sections */
+  section { padding: 80px 0; }
+  .section-title { text-align: center; margin-bottom: 44px; }
+  .section-title h2 { font-size: clamp(32px, 4.5vw, 46px); font-weight: 800; }
+  .section-title p { color: var(--ink-soft); font-weight: 700; font-size: 18px; margin-top: 8px; }
+
+  .card {
+    background: var(--cream); border: 2.5px solid var(--cream-trim); border-radius: 24px;
+    box-shadow: 0 4px 0 #C98A1E, 0 12px 24px rgba(74,42,18,.10);
+    padding: 26px;
+  }
+  .grid { display: grid; gap: 24px; }
+  .grid.three { grid-template-columns: repeat(3, 1fr); }
+  .feature .icon {
+    width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center;
+    margin-bottom: 14px; box-shadow: 0 4px 0 rgba(0,0,0,.18);
+  }
+  .feature .icon svg { width: 32px; height: 32px; }
+  .feature h3 { font-size: 23px; font-weight: 800; margin-bottom: 6px; }
+  .feature p { color: var(--ink-soft); font-weight: 600; }
+
+  /* How to play */
+  .steps { counter-reset: step; }
+  .step { text-align: center; position: relative; padding-top: 40px; }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+    width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--teal-deep); color: #fff; font-family: 'Baloo 2'; font-weight: 800; font-size: 26px;
+    border: 3px solid #fff; box-shadow: 0 4px 0 var(--teal-edge);
+  }
+  .step svg { width: 120px; height: 120px; margin: 0 auto 10px; display: block; }
+  .step h3 { font-size: 22px; font-weight: 800; }
+  .step p { color: var(--ink-soft); font-weight: 600; }
+
+  /* Chapters */
+  .chapters-band { background: linear-gradient(180deg, #FFF0DA, var(--cream-light)); }
+  .chapters { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; }
+  .chapter {
+    border-radius: 20px; padding: 18px 12px 16px; text-align: center; color: #fff;
+    box-shadow: 0 4px 0 rgba(0,0,0,.2), 0 10px 18px rgba(0,0,0,.10);
+  }
+  .chapter .num { font-weight: 800; font-size: 13px; letter-spacing: 1.5px; opacity: .9; }
+  .chapter h3 { font-size: 19px; font-weight: 800; margin-top: 6px; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .chapter .dot { width: 40px; height: 40px; margin: 12px auto 0; border-radius: 50%; background: rgba(255,255,255,.3); border: 3px solid rgba(255,255,255,.7); }
+
+  /* CTA */
+  .cta { text-align: center; }
+  .cta .card { padding: 48px 26px; background: linear-gradient(135deg, #FFE27A, var(--gold)); border-color: #fff; box-shadow: 0 5px 0 var(--gold-edge), 0 16px 30px rgba(74,42,18,.15); }
+  .cta h2 { font-size: clamp(30px, 4vw, 42px); font-weight: 800; }
+  .cta p { font-weight: 700; margin: 10px 0 26px; color: var(--ink); }
+
+  footer { background: #0C3F45; color: #D9F3F1; padding: 40px 0; font-weight: 700; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; }
+  footer a { color: #fff; margin-right: 18px; }
+  footer .brand { font-size: 20px; }
+
+  @media (max-width: 900px) {
+    .hero .wrap { grid-template-columns: 1fr; text-align: center; }
+    .hero p.lead { margin-left: auto; margin-right: auto; }
+    .tags { justify-content: center; }
+    .grid.three { grid-template-columns: 1fr; }
+    .chapters { grid-template-columns: repeat(2, 1fr); }
+    .chapter:last-child { grid-column: 1 / -1; }
+    nav { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .float { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
 </head>
-<body style="font-family: sans-serif; text-align: center; padding: 40px;">
-  <h1>Color Sort Rush</h1>
-  <p>A relaxing color sorting puzzle game for Android.</p>
-  <p><a href="https://play.google.com/store/apps/details?id=com.tinyroargames.colorsortrush">Get it on Google Play</a></p>
-  <p><a href="https://sites.google.com/view/colorsortrush/privacy-policy">Privacy Policy</a> ·
-     <a href="https://sites.google.com/view/colorsortrush/terms-of-use">Terms of Use</a></p>
+<body>
+
+<!-- Reusable drawings -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="bloop" viewBox="0 0 120 140">
+      <rect x="48" y="2" width="24" height="20" rx="6" fill="#C9935B"/>
+      <rect x="48" y="2" width="24" height="7" rx="4" fill="#E0B07A"/>
+      <path d="M60 18C60 18 16 66 16 92a44 44 0 0 0 88 0C104 66 60 18 60 18z" fill="#22C6C0"/>
+      <path d="M60 18C60 18 16 66 16 92a44 44 0 0 0 88 0" fill="none" stroke="#16837F" stroke-width="3"/>
+      <ellipse cx="40" cy="68" rx="8" ry="13" fill="#fff" opacity=".55" transform="rotate(25 40 68)"/>
+      <circle cx="45" cy="92" r="7" fill="#263238"/><circle cx="75" cy="92" r="7" fill="#263238"/>
+      <circle cx="47.5" cy="89.5" r="2.4" fill="#fff"/><circle cx="77.5" cy="89.5" r="2.4" fill="#fff"/>
+      <ellipse cx="33" cy="104" rx="7" ry="4" fill="#FF8FA3" opacity=".6"/><ellipse cx="87" cy="104" rx="7" ry="4" fill="#FF8FA3" opacity=".6"/>
+      <path d="M50 106q10 10 20 0" stroke="#263238" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="bottle" viewBox="0 0 60 150">
+      <rect x="4" y="4" width="52" height="142" rx="24" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="4"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><svg viewBox="0 0 120 140" aria-hidden="true"><use href="#bloop"/></svg>Color Sort Rush</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#how">How to play</a>
+      <a href="#chapters">Chapters</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <span class="bubble" style="width:90px;height:90px;left:6%;top:22%"></span>
+  <span class="bubble" style="width:40px;height:40px;left:44%;top:14%"></span>
+  <span class="bubble" style="width:130px;height:130px;right:4%;top:58%"></span>
+  <span class="bubble" style="width:26px;height:26px;left:30%;bottom:22%"></span>
+  <div class="wrap">
+    <div>
+      <h1>Color Sort <span>Rush</span></h1>
+      <p class="lead">Pour, sort and relax! Help Bloop bring color back to the world in a calm, satisfying puzzle game for everyone.</p>
+      <a class="btn btn-play" href="https://play.google.com/store/apps/details?id=com.tinyroargames.colorsortrush" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 2.2 13.4 12l-9.8 9.8c-.4-.2-.6-.7-.6-1.2V3.4c0-.5.2-1 .6-1.2z"/><path fill="#FBBC04" d="m16.8 15.4-3.4-3.4 3.4-3.4 3.8 2.2c1 .6 1 1.8 0 2.4z"/><path fill="#EA4335" d="M13.4 12 3.6 21.8c.4.2.9.2 1.4-.1l11.8-6.3z"/><path fill="#4285F4" d="M3.6 2.2c.5-.3 1-.3 1.4-.1l11.8 6.5-3.4 3.4z"/></svg>
+        <span><small>GET IT ON</small><b>Google Play</b></span>
+      </a>
+      <div class="tags">
+        <span class="tag">Free to play</span>
+        <span class="tag">Plays offline</span>
+        <span class="tag">7 story chapters</span>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 460 380">
+        <ellipse cx="230" cy="352" rx="200" ry="18" fill="rgba(0,0,0,.15)"/>
+        <rect x="30" y="318" width="400" height="22" rx="11" fill="#C98A55"/>
+        <rect x="30" y="318" width="400" height="8" rx="4" fill="#E3A96F"/>
+        <!-- bottles -->
+        <g class="float">
+          <clipPath id="b1"><rect x="64" y="134" width="52" height="182" rx="24"/></clipPath>
+          <g clip-path="url(#b1)">
+            <rect x="64" y="270" width="52" height="46" fill="#F2283C"/><rect x="64" y="226" width="52" height="44" fill="#FFC83A"/>
+            <rect x="64" y="182" width="52" height="44" fill="#3D8BFF"/><rect x="64" y="160" width="52" height="22" fill="#34C759"/>
+          </g>
+          <rect x="62" y="132" width="56" height="186" rx="26" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="4"/>
+          <rect x="74" y="150" width="7" height="140" rx="3.5" fill="#fff" opacity=".55"/>
+        </g>
+        <g class="float d2">
+          <clipPath id="b2"><rect x="344" y="134" width="52" height="182" rx="24"/></clipPath>
+          <g clip-path="url(#b2)">
+            <rect x="344" y="270" width="52" height="46" fill="#8E52EA"/><rect x="344" y="226" width="52" height="44" fill="#8E52EA"/>
+            <rect x="344" y="182" width="52" height="44" fill="#8E52EA"/><rect x="344" y="140" width="52" height="42" fill="#8E52EA"/>
+          </g>
+          <rect x="342" y="132" width="56" height="186" rx="26" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="4"/>
+          <rect x="354" y="150" width="7" height="140" rx="3.5" fill="#fff" opacity=".55"/>
+          <rect x="356" y="110" width="28" height="24" rx="7" fill="#C9935B"/>
+        </g>
+        <!-- pouring bottle -->
+        <g class="float d3">
+          <g transform="rotate(-38 300 110)">
+            <clipPath id="b3"><rect x="274" y="30" width="52" height="150" rx="24"/></clipPath>
+            <g clip-path="url(#b3)"><rect x="274" y="120" width="52" height="60" fill="#FF7A2C"/></g>
+            <rect x="272" y="28" width="56" height="154" rx="26" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="4"/>
+          </g>
+          <path d="M246 92 Q236 150 238 214" stroke="#FF7A2C" stroke-width="10" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- Bloop -->
+        <g class="float d2"><use href="#bloop" x="160" y="170" width="140" height="160"/></g>
+        <circle cx="140" cy="90" r="9" fill="#fff" opacity=".5"/><circle cx="410" cy="70" r="6" fill="#fff" opacity=".5"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="section-title">
+      <h2>Why players love it</h2>
+      <p>Easy to learn, calm to play, hard to put down.</p>
+    </div>
+    <div class="grid three">
+      <div class="card feature">
+        <div class="icon" style="background:#16837F"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h10l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></div>
+        <h3>A colorful story</h3>
+        <p>Travel through 7 chapters with Bloop, from Sprout Spring to Rainbow Skies, and bring every color home.</p>
+      </div>
+      <div class="card feature">
+        <div class="icon" style="background:#CD4C00"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></div>
+        <h3>Twists that keep it fresh</h3>
+        <p>Hidden colors, frozen bottles, short bottles and tall tubes keep every chapter surprising.</p>
+      </div>
+      <div class="card feature">
+        <div class="icon" style="background:#7440D6"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+        <h3>Daily puzzle &amp; rewards</h3>
+        <p>A new puzzle every day, daily gifts, streaks and star chests full of coins and surprises.</p>
+      </div>
+      <div class="card feature">
+        <div class="icon" style="background:#24883D"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></div>
+        <h3>Never get stuck</h3>
+        <p>Undo a move, ask for a hint or add an extra bottle whenever a puzzle gets tricky.</p>
+      </div>
+      <div class="card feature">
+        <div class="icon" style="background:#B8800F"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></div>
+        <h3>Made for everyone</h3>
+        <p>Color-blind mode, bigger bottles and left-handed controls, so everyone can play comfortably.</p>
+      </div>
+      <div class="card feature">
+        <div class="icon" style="background:#0B6B70"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a7 7 0 0 1 14 0"/><path d="M8.5 15.5a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/><path d="M3 3l18 18"/></svg></div>
+        <h3>Play anywhere</h3>
+        <p>No internet needed for the puzzles. Perfect for the bus, a coffee break or winding down at night.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="chapters-band">
+  <div class="wrap">
+    <div class="section-title">
+      <h2>How to play</h2>
+      <p>Three simple steps. One very satisfying feeling.</p>
+    </div>
+    <div class="grid three steps">
+      <div class="card step">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <clipPath id="s1"><rect x="44" y="18" width="32" height="90" rx="15"/></clipPath>
+          <g clip-path="url(#s1)"><rect x="44" y="84" width="32" height="24" fill="#F2283C"/><rect x="44" y="60" width="32" height="24" fill="#3D8BFF"/><rect x="44" y="36" width="32" height="24" fill="#F2283C"/></g>
+          <rect x="42" y="16" width="36" height="94" rx="17" fill="none" stroke="#C98A1E" stroke-width="3.5"/>
+          <path d="M60 6v-0" stroke="#16837F"/><path d="M52 8l8-6 8 6" stroke="#16837F" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3>Tap a bottle</h3>
+        <p>Pick up a bottle to lift its top color.</p>
+      </div>
+      <div class="card step">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <g transform="rotate(-35 40 50)"><clipPath id="s2"><rect x="24" y="14" width="30" height="70" rx="14"/></clipPath><g clip-path="url(#s2)"><rect x="24" y="60" width="30" height="24" fill="#FF7A2C"/></g><rect x="22" y="12" width="34" height="74" rx="16" fill="none" stroke="#C98A1E" stroke-width="3.5"/></g>
+          <path d="M60 40 Q70 60 82 70" stroke="#FF7A2C" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <clipPath id="s3"><rect x="70" y="50" width="30" height="62" rx="14"/></clipPath><g clip-path="url(#s3)"><rect x="70" y="88" width="30" height="24" fill="#FF7A2C"/></g>
+          <rect x="68" y="48" width="34" height="66" rx="16" fill="none" stroke="#C98A1E" stroke-width="3.5"/>
+        </svg>
+        <h3>Pour to match</h3>
+        <p>Pour onto the same color or into an empty bottle.</p>
+      </div>
+      <div class="card step">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <clipPath id="s4"><rect x="44" y="22" width="32" height="88" rx="15"/></clipPath>
+          <g clip-path="url(#s4)"><rect x="44" y="26" width="32" height="84" fill="#34C759"/></g>
+          <rect x="42" y="20" width="36" height="92" rx="17" fill="none" stroke="#C98A1E" stroke-width="3.5"/>
+          <rect x="49" y="6" width="22" height="16" rx="5" fill="#C9935B"/>
+          <path d="M22 30l4 4M98 30l-4 4M16 60h6M98 60h6" stroke="#FFC83A" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <h3>Sort them all</h3>
+        <p>Fill every bottle with one color to win the level!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="chapters">
+  <div class="wrap">
+    <div class="section-title">
+      <h2>Journey to the Color Spring</h2>
+      <p>Seven worlds to bring back to life, one bottle at a time.</p>
+    </div>
+    <div class="chapters">
+      <div class="chapter" style="background:#1F7A4D"><div class="num">CHAPTER 1</div><h3>Sprout Spring</h3><div class="dot"></div></div>
+      <div class="chapter" style="background:#0F7490"><div class="num">CHAPTER 2</div><h3>Coral Cove</h3><div class="dot"></div></div>
+      <div class="chapter" style="background:#2F6B45"><div class="num">CHAPTER 3</div><h3>Whisperwood</h3><div class="dot"></div></div>
+      <div class="chapter" style="background:#B5441E"><div class="num">CHAPTER 4</div><h3>Sunset Sands</h3><div class="dot"></div></div>
+      <div class="chapter" style="background:#2B5EA8"><div class="num">CHAPTER 5</div><h3>Frostberry Peaks</h3><div class="dot"></div></div>
+      <div class="chapter" style="background:#6E3CC4"><div class="num">CHAPTER 6</div><h3>Glowcap Caverns</h3><div class="dot"></div></div>
+      <div class="chapter" style="background:linear-gradient(135deg,#F2283C,#FFC83A,#34C759,#3D8BFF,#8E52EA)"><div class="num">CHAPTER 7</div><h3>Rainbow Skies</h3><div class="dot"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <div class="card">
+      <svg viewBox="0 0 120 140" width="90" height="105" aria-hidden="true"><use href="#bloop"/></svg>
+      <h2>Ready to pour?</h2>
+      <p>Download Color Sort Rush for free and start sorting today.</p>
+      <a class="btn btn-play" href="https://play.google.com/store/apps/details?id=com.tinyroargames.colorsortrush" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 2.2 13.4 12l-9.8 9.8c-.4-.2-.6-.7-.6-1.2V3.4c0-.5.2-1 .6-1.2z"/><path fill="#FBBC04" d="m16.8 15.4-3.4-3.4 3.4-3.4 3.8 2.2c1 .6 1 1.8 0 2.4z"/><path fill="#EA4335" d="M13.4 12 3.6 21.8c.4.2.9.2 1.4-.1l11.8-6.3z"/><path fill="#4285F4" d="M3.6 2.2c.5-.3 1-.3 1.4-.1l11.8 6.5-3.4 3.4z"/></svg>
+        <span><small>GET IT ON</small><b>Google Play</b></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#"><svg viewBox="0 0 120 140" aria-hidden="true"><use href="#bloop"/></svg>Color Sort Rush</a>
+    <div>
+      <a href="https://sites.google.com/view/colorsortrush/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>
+      <a href="https://sites.google.com/view/colorsortrush/terms-of-use" target="_blank" rel="noopener">Terms of Use</a>
+    </div>
+    <div>© 2026 Color Sort Rush. All rights reserved.</div>
+  </div>
+</footer>
+
 </body>
 </html>
